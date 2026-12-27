@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Refuses a commit while any shell script is not formatted. Fix with devtools/format.sh
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+if devtools/format.sh --check >/dev/null; then
+  exit 0
+fi
+
+echo "Shell scripts are not formatted. Run devtools/format.sh and stage the result." >&2
+exit 1

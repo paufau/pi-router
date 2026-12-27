@@ -28,6 +28,9 @@ is_masquerade_saved() { grep -q -- "-o $1 -j MASQUERADE" /etc/iptables/rules.v4;
 is_pihole_setting() { [[ "$(get_pihole_setting "$1")" == "$2" ]]; }
 does_pihole_setting_contain() { get_pihole_setting "$1" | grep -qF "$2"; }
 is_pihole_answering_dns() { dig +short +time=2 +tries=1 example.com @127.0.0.1 | grep -q .; }
+is_adlist_subscribed() { [[ "$(run_pihole_sql "SELECT COUNT(*) FROM adlist WHERE address = '$1' AND enabled = 1;")" == 1 ]]; }
+has_gravity_domains() { [[ "$(run_pihole_sql "SELECT COUNT(*) FROM gravity;")" -gt 0 ]]; }
+has_no_pending_work() { ! compgen -G "$STATE_DIR/pending-*"; }
 
 check_wan() {
   echo "WAN"
@@ -68,6 +71,19 @@ check_routing() {
   check "netfilter-persistent enabled" systemctl is-enabled netfilter-persistent
 }
 
+check_adlists() {
+  local adlists url
+  read -r -a adlists <<<"$PIHOLE_ADLISTS"
+
+  for url in "${adlists[@]}"; do
+    check "adlist $url" is_adlist_subscribed "$url"
+  done
+
+  if [[ ${#adlists[@]} -gt 0 ]]; then
+    check "gravity has blocked domains" has_gravity_domains
+  fi
+}
+
 check_pihole() {
   echo "Pi-hole"
   check "pihole-FTL running" systemctl is-active pihole-FTL
@@ -77,6 +93,13 @@ check_pihole() {
   check "dhcp.start = $WIFI24_DHCP_START" is_pihole_setting dhcp.start "$WIFI24_DHCP_START"
   check "5 GHz DHCP range configured" does_pihole_setting_contain misc.dnsmasq_lines "$WIFI5_DHCP_START"
   check "Pi-hole answers DNS" is_pihole_answering_dns
+  check_adlists
+}
+
+# An interrupted module leaves a pending marker; the router can look healthy while a step is still owed.
+check_setup() {
+  echo "Setup"
+  check "no unfinished setup steps (rerun the modules if this fails)" has_no_pending_work
 }
 
 main() {
@@ -88,6 +111,7 @@ main() {
   check_wifi
   check_routing
   check_pihole
+  check_setup
 
   if [[ $has_any_check_failed == true ]]; then
     exit 1

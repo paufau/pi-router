@@ -37,6 +37,7 @@ internet ── ISP router 192.168.100.1
 | DHCP, 2.4 GHz | Pi-hole's built-in DHCP: `192.168.50.10–250`, router `192.168.50.1` |
 | DHCP, 5 GHz | `misc.dnsmasq_lines` in `pihole.toml` (below) |
 | Blocklists | `hagezi/dns-blocklists … adblock/popupads.txt` only |
+| mDNS | avahi reflector between `eth0` and both Wi-Fi interfaces (`enable-reflector=yes` in `/etc/avahi/avahi-daemon.conf`) |
 
 Pi-hole's settings hold one DHCP range, so the 5 GHz range is passed to dnsmasq as raw lines:
 
@@ -78,7 +79,7 @@ The AX210 firmware does not allow an access point on 5 or 6 GHz. That is why the
 
    ```bash
    cd pi-router
-   sudo ./setup.sh wifi-ap nat pihole wan
+   sudo ./setup.sh wifi-ap nat pihole mdns wan
    ```
 
    The `wan` module runs last because it gives `eth0` its static address. If you are connected over SSH on a different address, the session drops at that point and the change still completes.

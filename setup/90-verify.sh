@@ -96,6 +96,16 @@ check_pihole() {
   check_adlists
 }
 
+check_mdns() {
+  if [[ "$SHOULD_REFLECT_MDNS" != true ]]; then
+    return 0
+  fi
+
+  echo "mDNS"
+  check "avahi-daemon running" systemctl is-active avahi-daemon
+  check "reflector enabled" is_mdns_reflector_on
+}
+
 # An interrupted module leaves a pending marker; the router can look healthy while a step is still owed.
 check_setup() {
   echo "Setup"
@@ -111,6 +121,7 @@ main() {
   check_wifi
   check_routing
   check_pihole
+  check_mdns
   check_setup
 
   if [[ $has_any_check_failed == true ]]; then

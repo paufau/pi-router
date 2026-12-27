@@ -42,12 +42,17 @@ get_env_names() {
 
 # Every variable in .env.example must also be in .env, so a missing one is reported by name
 # instead of as an "unbound variable" halfway through a module.
+# SHOULD_* must be exactly true or false: "yes" would otherwise silently count as false.
 assert_env_complete() {
   local name
 
   for name in $(get_env_names "$ROOT_DIR/.env.example"); do
     if [[ -z "${!name+set}" ]]; then
       die "$name is missing from .env (see .env.example)"
+    fi
+
+    if [[ "$name" == SHOULD_* ]]; then
+      assert_one_of "$name" true false
     fi
   done
 }

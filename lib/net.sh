@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Network interfaces, NetworkManager connections, ports, iptables.
+# Network interfaces, NetworkManager connections, mDNS, ports, iptables.
 
 # ---------- interfaces ----------
 
@@ -106,6 +106,12 @@ get_other_access_points() {
     fi
   done < <(nmcli -g UUID,TYPE con show | grep ':802-11-wireless$')
 }
+
+# ---------- mDNS ----------
+
+AVAHI_CONFIG=/etc/avahi/avahi-daemon.conf
+
+is_mdns_reflector_on() { grep -qsx 'enable-reflector=yes' "$AVAHI_CONFIG"; }
 
 # ---------- ports ----------
 

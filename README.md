@@ -51,7 +51,8 @@ The AX210 firmware does not allow an access point on 5 or 6 GHz. That is why the
 ## Deploying to a new Pi
 
 1. Flash Raspberry Pi OS Lite (64-bit, trixie) with Raspberry Pi Imager. In the Imager settings, enable SSH and set the user and the hostname (for example `pirouter`). The scripts do not set the hostname. Pi-hole answers DNS queries for it, so Wi-Fi clients reach the router as `pirouter` or `pirouter.lan`, and `pirouter.local` works over mDNS.
-2. On the Pi, get the scripts:
+2. On the Pi, set the Wi-Fi country by hand before anything else. Run `sudo raspi-config`, open **Localisation Options → WLAN Country** and pick your country. Without this step the access points fail to start.
+3. Get the scripts:
 
    ```bash
    sudo apt-get update && sudo apt-get install -y git
@@ -59,21 +60,21 @@ The AX210 firmware does not allow an access point on 5 or 6 GHz. That is why the
    cd pi-router
    ```
 
-3. Create `.env` and fill in the timezone, Wi-Fi country, SSIDs and passwords at the top of the file. The addresses, DHCP ranges and channels below them have working defaults; change them only if they do not fit your network:
+4. Create `.env` and fill in the timezone, Wi-Fi country, SSIDs and passwords at the top of the file. The addresses, DHCP ranges and channels below them have working defaults; change them only if they do not fit your network:
 
    ```bash
    cp .env.example .env
    nano .env
    ```
 
-4. Install the system packages and firmware, then reboot:
+5. Install the system packages and firmware, then reboot:
 
    ```bash
    sudo ./setup.sh system firmware
    sudo reboot
    ```
 
-5. After the reboot, configure the router:
+6. After the reboot, configure the router:
 
    ```bash
    cd pi-router
@@ -82,7 +83,7 @@ The AX210 firmware does not allow an access point on 5 or 6 GHz. That is why the
 
    The `wan` module runs last because it gives `eth0` its static address. If you are connected over SSH on a different address, the session drops at that point and the change still completes.
 
-6. Reconnect on the static address and check the result:
+7. Reconnect on the static address and check the result:
 
    ```bash
    cd pi-router

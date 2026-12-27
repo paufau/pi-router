@@ -53,14 +53,14 @@ configure_dhcp() {
 }
 
 # The web password is stored hashed with a fresh salt, so it cannot be compared; remember what was set instead.
-set_web_password() {
+apply_web_password() {
   if is_secret_applied pihole-password "$PIHOLE_PASSWORD"; then
     log_skip "Pi-hole password unchanged"
     return 0
   fi
 
   log_step "Pi-hole password"
-  set_web_password
+  pihole setpassword "$PIHOLE_PASSWORD"
   remember_secret pihole-password "$PIHOLE_PASSWORD"
 }
 
@@ -120,7 +120,7 @@ main() {
   install_pihole
   configure_dns
   configure_dhcp
-  set_web_password
+  apply_web_password
   restart_if_config_changed
   sync_adlists
 }

@@ -48,9 +48,9 @@ configure_access_point() {
 
 # AX210: 2.4 GHz only. Intel firmware (LAR) marks 5/6 GHz as no-IR, so it cannot host an AP there.
 configure_24ghz_access_point() {
-  local auto_channel=0
+  # An empty value resets the channel to auto. nmcli rejects a literal 0 once the band is set.
   configure_access_point "$wifi24_iface" "$WIFI24_SSID" "$WIFI24_PSK" bg "$WIFI24_ADDR" \
-    802-11-wireless.channel "${WIFI24_CHANNEL:-$auto_channel}"
+    802-11-wireless.channel "$WIFI24_CHANNEL"
 }
 
 # Built-in brcmfmac: WPA2/CCMP only and PMF off, otherwise clients fail to associate.

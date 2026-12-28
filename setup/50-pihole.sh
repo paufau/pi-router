@@ -32,6 +32,19 @@ configure_dns() {
   set_pihole_setting dns.listeningMode LOCAL # answer every directly attached subnet
 }
 
+# Replaces the whole list, including records added in the web UI.
+configure_local_hosts() {
+  local records=()
+  local record
+
+  while IFS= read -r record; do
+    records+=("$record")
+  done < <(get_local_host_records)
+
+  log_step "local DNS names"
+  set_pihole_setting dns.hosts "$(to_json_array ${records[@]+"${records[@]}"})"
+}
+
 configure_dhcp() {
   local wifi24_ip="${WIFI24_ADDR%/*}"
   local wifi5_ip="${WIFI5_ADDR%/*}"
@@ -119,6 +132,7 @@ main() {
 
   install_pihole
   configure_dns
+  configure_local_hosts
   configure_dhcp
   apply_web_password
   restart_if_config_changed

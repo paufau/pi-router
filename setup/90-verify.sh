@@ -28,6 +28,7 @@ is_masquerade_saved() { grep -q -- "-o $1 -j MASQUERADE" /etc/iptables/rules.v4;
 is_pihole_setting() { [[ "$(get_pihole_setting "$1")" == "$2" ]]; }
 does_pihole_setting_contain() { get_pihole_setting "$1" | grep -qF "$2"; }
 is_pihole_answering_dns() { dig +short +time=2 +tries=1 example.com @127.0.0.1 | grep -q .; }
+does_name_resolve_to() { [[ "$(dig +short +time=2 +tries=1 "$1" @127.0.0.1)" == "$2" ]]; }
 is_adlist_subscribed() { [[ "$(run_pihole_sql "SELECT COUNT(*) FROM adlist WHERE address = '$1' AND enabled = 1;")" == 1 ]]; }
 has_gravity_domains() { [[ "$(run_pihole_sql "SELECT COUNT(*) FROM gravity;")" -gt 0 ]]; }
 has_no_pending_work() { ! compgen -G "$STATE_DIR/pending-*"; }
@@ -85,6 +86,8 @@ check_adlists() {
 }
 
 check_pihole() {
+  local address name
+
   echo "Pi-hole"
   check "pihole-FTL running" systemctl is-active pihole-FTL
   check "DNS listening on :53" is_port_in_use 53
@@ -93,6 +96,11 @@ check_pihole() {
   check "dhcp.start = $WIFI24_DHCP_START" is_pihole_setting dhcp.start "$WIFI24_DHCP_START"
   check "5 GHz DHCP range configured" does_pihole_setting_contain misc.dnsmasq_lines "$WIFI5_DHCP_START"
   check "Pi-hole answers DNS" is_pihole_answering_dns
+
+  while read -r address name; do
+    check "$name resolves to $address" does_name_resolve_to "$name" "$address"
+  done < <(get_local_host_records)
+
   check_adlists
 }
 

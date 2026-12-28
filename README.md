@@ -34,6 +34,7 @@ internet ── ISP router 192.168.100.1
 | NAT | iptables (nft backend): `-t nat -A POSTROUTING -o eth0 -j MASQUERADE`, saved to `/etc/iptables/rules.v4` by `netfilter-persistent` |
 | Pi-hole | v6, service `pihole-FTL`, web UI on ports 80 and 443 |
 | DNS | upstreams `8.8.8.8, 8.8.4.4`, `dns.listeningMode = LOCAL` |
+| Local names | `PIHOLE_LOCAL_HOSTS` in `dns.hosts`: `pihome` → `192.168.100.101` |
 | DHCP, 2.4 GHz | Pi-hole's built-in DHCP: `192.168.50.10–250`, router `192.168.50.1` |
 | DHCP, 5 GHz | `misc.dnsmasq_lines` in `pihole.toml` (below) |
 | Blocklists | `hagezi/dns-blocklists … adblock/popupads.txt` only |

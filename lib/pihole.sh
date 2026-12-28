@@ -25,4 +25,13 @@ set_pihole_setting() {
   pihole-FTL --config "$key" "$wanted" >/dev/null
 }
 
+# PIHOLE_LOCAL_HOSTS as lines of "<address> <name>", the form dns.hosts takes.
+get_local_host_records() {
+  local host
+
+  for host in $PIHOLE_LOCAL_HOSTS; do
+    echo "${host#*=} ${host%%=*}"
+  done
+}
+
 run_pihole_sql() { pihole-FTL sqlite3 "$PIHOLE_GRAVITY_DB" "$1"; }
